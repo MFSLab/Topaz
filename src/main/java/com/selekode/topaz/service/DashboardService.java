@@ -2,13 +2,12 @@ package com.selekode.topaz.service;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+
 import com.selekode.topaz.model.DashboardData;
+import com.selekode.topaz.model.DashboardView;
 import com.selekode.topaz.repository.InnerWorkRepository;
 import com.selekode.topaz.repository.JournalRepository;
 import com.selekode.topaz.repository.RevisionRepository;
@@ -29,57 +28,34 @@ public class DashboardService {
         this.innerWorkRepository = innerWorkRepository;
     }
 
-    public Map<String, DashboardData> getDashboardData() {
+    public DashboardView getDashboard() {
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDate today = LocalDate.now(zone);
 
-        // --- Fetch and sort Unix epoch dates ---
-        List<Long> journalDatesUnix = journalRepository.findAllDatesAsUnix();
-        List<Long> revisionDatesUnix = revisionRepository.findAllDatesAsUnix();
-        
-        List<LocalDate> journalDates = DashboardUtils.toLocalDateList(journalDatesUnix);
-        List<LocalDate> revisionDates = DashboardUtils.toLocalDateList(revisionDatesUnix);
+        DashboardData journal = buildHabit(
+                journalRepository.findAllDatesAsUnix(),
+                journalRepository.existsByDate(today), zone, today);
 
-        // --- Calculate streaks ---
-        int journalStreak = DashboardUtils.calculateCurrentStreak(journalDates);
-        int revisionStreak = DashboardUtils.calculateCurrentStreak(revisionDates);
-        int longestJournalStreak = DashboardUtils.calculateLongestStreak(journalDates);
-        int longestRevisionStreak = DashboardUtils.calculateLongestStreak(revisionDates);
+        DashboardData revision = buildHabit(
+                revisionRepository.findAllDatesAsUnix(),
+                revisionRepository.existsByDate(today), zone, today);
 
-        // --- Check entries today ---
-        LocalDate today = LocalDate.now();
-        boolean journalToday = journalRepository.existsByDate(today);
-        boolean revisionToday = revisionRepository.existsByDate(today);
         boolean innerWorkToday = innerWorkRepository.existsByDate(today);
 
-        // --- Generate paragraphs for Thymeleaf ---
-        String strJournalStreak = DashboardUtils.getJournalStreakParagraph(journalStreak);
-        String strRevisionStreak = DashboardUtils.getRevisionStreakParagraph(revisionStreak);
-        String strLongestJournalStreak = DashboardUtils.getLongestJournalStreakParagraph(longestJournalStreak);
-        String strLongestRevisionStreak = DashboardUtils.getLongestRevisionStreakParagraph(longestRevisionStreak);
-        String strJournalToday = DashboardUtils.getJournalIsWrittenTodayParagraph(journalToday);
-        String strRevisionToday = DashboardUtils.getRevisionIsWrittenTodayParagraph(revisionToday);
-        String strInnerWorkToday = DashboardUtils.getInnerWorkIsWrittenTodayParagraph(innerWorkToday);
+        return new DashboardView(journal, revision, innerWorkToday);
+    }
 
-        // --- Pack into DTOs ---
-        DashboardData dashboardDataJournal = new DashboardData(
-                journalStreak, longestJournalStreak, journalToday,
-                strJournalStreak, strLongestJournalStreak, strJournalToday
-        );
+    private DashboardData buildHabit(List<Long> unixDates, boolean writtenToday,
+                                     ZoneId zone, LocalDate today) {
+        List<LocalDate> dates = DashboardUtils.toLocalDateList(unixDates, zone);
 
-        DashboardData dashboardDataRevision = new DashboardData(
-                revisionStreak, longestRevisionStreak, revisionToday,
-                strRevisionStreak, strLongestRevisionStreak, strRevisionToday
-        );
+        int current = DashboardUtils.calculateCurrentStreak(dates, today);
+        int longest = Math.max(DashboardUtils.calculateLongestStreak(dates), current);
+        int next = DashboardUtils.nextMilestone(current);
 
-        DashboardData dashboardDataInnerWork = new DashboardData(
-                0, 0, innerWorkToday,
-                "", "", strInnerWorkToday
-        );
-
-        Map<String, DashboardData> dashboardDataMap = new HashMap<>();
-        dashboardDataMap.put("Journal", dashboardDataJournal);
-        dashboardDataMap.put("Revision", dashboardDataRevision);
-        dashboardDataMap.put("InnerWork", dashboardDataInnerWork);
-
-        return dashboardDataMap;
+        return new DashboardData(
+                current, longest, writtenToday,
+                next, DashboardUtils.milestonePercent(current, next),
+                DashboardUtils.buildWeek(dates, today));
     }
 }

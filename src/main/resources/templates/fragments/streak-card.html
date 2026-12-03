@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!- Template Card for Diario and Revisión streak cards in dashboard-->
+<!-- Usage: th:replace="~{fragments/streak-card :: streakCard('Diario', 'icon-book-open', 'una entrada en tu diario', ${dashboardashboardData.journal})}" -->
+<div th:fragment="streakCard(title, icon, startHint, dashboardData)" class="glass-card p-6">
+
+    <div class="flex items-center gap-3 mb-4">
+        <span class="glass-inset p-2 text-accent inline-flex items-center justify-center rounded-lg">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use th:href="'#' + ${icon}"/></svg>
+        </span>
+        <p class="text-lg font-bold text-textPrimary" th:text="${title}">Diario</p>
+    </div>
+
+    <!-- Current streak -->
+    <div class="dash-streak">
+        <svg class="dash-flame" th:classappend="${dashboardData.currentStreak == 0} ? 'is-idle'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-flame"/></svg>
+        <span class="dash-streak-num" th:text="${dashboardData.currentStreak}">0</span>
+        <span class="dash-streak-unit" th:text="${dashboardData.currentStreak == 1} ? 'día seguido' : 'días seguidos'">días seguidos</span>
+    </div>
+
+    <p class="text-base text-textSecondary mt-4" th:if="${dashboardData.currentStreak == 0}"
+       th:text="'Tu próxima racha empieza con ' + ${startHint}"></p>
+    <p class="text-base text-textSecondary mt-4" th:if="${dashboardData.currentStreak == 1}">¡Buen comienzo! Un día ya es un paso</p>
+    <p class="text-base text-textSecondary mt-4" th:if="${dashboardData.currentStreak > 1 and dashboardData.currentStreak >= dashboardData.longestStreak}">¡Estás en tu mejor racha! Sigue así</p>
+    <p class="text-base text-textSecondary mt-4" th:if="${dashboardData.currentStreak > 1 and dashboardData.currentStreak < dashboardData.longestStreak}">¡Sigue así!</p>
+
+    <!-- This week -->
+    <div class="dash-week" role="list" aria-label="Esta semana">
+        <div th:each="day : ${dashboardData.week}" class="dash-day" role="listitem"
+             th:classappend="${(day.done ? 'is-done ' : '') + (day.today ? 'is-today ' : '') + (day.future ? 'is-future' : '')}"
+             th:title="${day.name}"
+             th:attr="aria-label=${day.name + (day.done ? ': completado' : '')}">
+            <span class="dash-dot">
+                <svg th:if="${day.done}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check"/></svg>
+            </span>
+            <span th:text="${day.label}">L</span>
+        </div>
+    </div>
+
+    <!-- Next milestone -->
+    <div class="dash-milestone-head">
+        <span th:text="${(dashboardData.daysToMilestone == 1 ? 'Falta 1 día' : 'Faltan ' + dashboardData.daysToMilestone + ' días') + ' para llegar a ' + dashboardData.nextMilestone}">Faltan 2 días para llegar a 7</span>
+        <span th:text="${dashboardData.currentStreak + ' / ' + dashboardData.nextMilestone}">5 / 7</span>
+    </div>
+    <div class="glass-progress" role="progressbar" aria-label="Progreso hacia la siguiente meta"
+         aria-valuemin="0" aria-valuemax="100" th:attr="aria-valuenow=${dashboardData.milestonePercent}">
+        <div class="dash-milestone-fill" th:style="'--pct:' + ${dashboardData.milestonePercent}"></div>
+    </div>
+
+    <!-- Best streak -->
+    <p class="dash-record">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-trophy"/></svg>
+        <span th:if="${dashboardData.longestStreak > 1}" th:text="'Tu mejor racha: ' + ${dashboardData.longestStreak} + ' días'">Tu mejor racha: 12 días</span>
+        <span th:unless="${dashboardData.longestStreak > 1}">Tu mejor racha aparecerá aquí.</span>
+    </p>
+</div>
+
+</body>
+</html>

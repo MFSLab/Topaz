@@ -11,6 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Topaz</title>
     <link th:href="@{/css/output.css}" rel="stylesheet">
+    <link th:href="@{/css/dashboard-progress.css}" rel="stylesheet">
 </head>
 
 <body class="font-sans leading-normal tracking-normal flex min-h-screen">
@@ -19,6 +20,7 @@
     <symbol id="icon-bar-chart-2" viewBox="0 0 24 24"><path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/></symbol>
     <symbol id="icon-book-open" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
     <symbol id="icon-brain" viewBox="0 0 24 24"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="icon-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
     <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="icon-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
@@ -69,6 +71,73 @@
     <main class="container mx-auto mt-6 p-4">
         <h1 class="text-3xl font-bold mb-4 text-textPrimary">Inicio</h1>
 
+        <!-- Today: progress ring + checklist -->
+        <div class="glass-card p-6 mb-4">
+            <div class="dash-hero">
+                <div class="dash-ring" th:classappend="${dashboard.allDone} ? 'is-complete'"
+                     role="progressbar" aria-label="Actividades completadas hoy" aria-valuemin="0"
+                     th:attr="aria-valuemax=${dashboard.tasksTotal},aria-valuenow=${dashboard.tasksDone}">
+                    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                        <circle class="dash-ring-track dash-arc-0" cx="50" cy="50" r="42" pathLength="100"/>
+                        <circle class="dash-ring-track dash-arc-1" cx="50" cy="50" r="42" pathLength="100"/>
+                        <circle class="dash-ring-track dash-arc-2" cx="50" cy="50" r="42" pathLength="100"/>
+                        <circle th:if="${dashboard.journal.writtenToday}" class="dash-ring-fill dash-arc-0" cx="50" cy="50" r="42" pathLength="100"/>
+                        <circle th:if="${dashboard.revision.writtenToday}" class="dash-ring-fill dash-arc-1" cx="50" cy="50" r="42" pathLength="100"/>
+                        <circle th:if="${dashboard.innerWorkToday}" class="dash-ring-fill dash-arc-2" cx="50" cy="50" r="42" pathLength="100"/>
+                    </svg>
+                    <div class="dash-ring-center">
+                        <span class="dash-ring-count" th:text="${dashboard.tasksDone + '/' + dashboard.tasksTotal}">0/3</span>
+                        <span class="dash-ring-sub">hoy</span>
+                    </div>
+                </div>
+
+                <div class="dash-tasks">
+                    <th:block th:if="${dashboard.allDone}">
+                        <p class="text-lg font-bold text-textPrimary">¡Día completo!</p>
+                        <p class="text-base text-textSecondary mb-2">Hoy has completado tú Topaz</p>
+                    </th:block>
+                    <th:block th:if="${dashboard.tasksDone == 0}">
+                        <p class="text-lg font-bold text-textPrimary">Hoy</p>
+                        <p class="text-base text-textSecondary mb-2">Un pequeño paso es suficiente para empezar.</p>
+                    </th:block>
+                    <th:block th:if="${dashboard.tasksDone > 0 and !dashboard.allDone}">
+                        <p class="text-lg font-bold text-textPrimary">¡Buen avance!</p>
+                        <p class="text-base text-textSecondary mb-2"
+                           th:text="'Llevas ' + ${dashboard.tasksDone} + ' de ' + ${dashboard.tasksTotal} + ' hoy.'"></p>
+                    </th:block>
+
+                    <a th:href="@{/journal/load}" class="dash-task" th:classappend="${dashboard.journal.writtenToday} ? 'is-done'">
+                        <span class="dash-task-check">
+                            <svg th:if="${dashboard.journal.writtenToday}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check"/></svg>
+                        </span>
+                        <span>Escribir en tu diario</span>
+                        <span class="dash-task-action" th:unless="${dashboard.journal.writtenToday}">Ir</span>
+                    </a>
+                    <a th:href="@{/revision/load}" class="dash-task" th:classappend="${dashboard.revision.writtenToday} ? 'is-done'">
+                        <span class="dash-task-check">
+                            <svg th:if="${dashboard.revision.writtenToday}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check"/></svg>
+                        </span>
+                        <span>Escribir una revisión</span>
+                        <span class="dash-task-action" th:unless="${dashboard.revision.writtenToday}">Ir</span>
+                    </a>
+                    <a th:href="@{/innerwork/load}" class="dash-task" th:classappend="${dashboard.innerWorkToday} ? 'is-done'">
+                        <span class="dash-task-check">
+                            <svg th:if="${dashboard.innerWorkToday}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check"/></svg>
+                        </span>
+                        <span>Escribir un trabajo interno</span>
+                        <span class="dash-task-action" th:unless="${dashboard.innerWorkToday}">Ir</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Streak cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div th:replace="~{fragments/streak-card :: streakCard('Diario', 'icon-book-open', 'una entrada en tu diario', ${dashboard.journal})}"></div>
+            <div th:replace="~{fragments/streak-card :: streakCard('Revisión', 'icon-refresh-cw', 'una revisión', ${dashboard.revision})}"></div>
+        </div>
+
+        <!-- Welcome Card -->
         <div class="glass-card p-6 mb-4">
             <p class="text-lg font-bold mb-4 text-accent">¡Bienvenido a Topaz!</p>
             <p class="text-base mb-4 text-textSecondary">Topaz es un espacio para construir una mejor versión de ti
@@ -78,87 +147,7 @@
                 crean grandes cambios.</p>
         </div>
 
-        <!-- Top summary & current streaks -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-            <div class="glass-card p-6">
-                <div class="flex items-center gap-3 mb-4">
-                        <span class="glass-inset p-2 text-accent inline-flex items-center justify-center rounded-lg">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-check-circle"/></svg>
-                        </span>
-                    <p class="text-lg font-bold text-textPrimary">Cosas que puedes hacer hoy</p>
-                </div>
-                <p class="text-base mb-3 text-textSecondary"
-                   th:text="${dashboardDataMap['Journal'].strIsWrittenToday}"></p>
-                <p class="text-base mb-3 text-textSecondary"
-                   th:text="${dashboardDataMap['Revision'].strIsWrittenToday}"></p>
-                <p class="text-base text-textSecondary"
-                   th:text="${dashboardDataMap['InnerWork'].strIsWrittenToday}"></p>
-            </div>
-        </div>
-
-        <!-- Current streaks -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div class="glass-card p-6">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div class="flex items-center gap-3">
-                            <span class="glass-inset p-2 text-accent inline-flex items-center justify-center rounded-lg">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-flame"/></svg>
-                            </span>
-                        <p class="text-lg font-bold text-textPrimary">Racha actual en diario</p>
-                    </div>
-                    <svg class="w-4 h-4 text-textSecondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-book-open"/></svg>
-                </div>
-                <p class="text-base text-textSecondary"
-                   th:text="${dashboardDataMap['Journal'].strCurrentStreak}"></p>
-            </div>
-
-            <div class="glass-card p-6">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div class="flex items-center gap-3">
-                            <span class="glass-inset p-2 text-accent inline-flex items-center justify-center rounded-lg">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-flame"/></svg>
-                            </span>
-                        <p class="text-lg font-bold text-textPrimary">Racha actual de revisiones</p>
-                    </div>
-                    <svg class="w-4 h-4 text-textSecondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-refresh-cw"/></svg>
-                </div>
-                <p class="text-base text-textSecondary"
-                   th:text="${dashboardDataMap['Revision'].strCurrentStreak}"></p>
-            </div>
-        </div>
-
-        <!-- Longest streaks -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div class="glass-card p-6">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div class="flex items-center gap-3">
-                            <span class="glass-inset p-2 text-accent inline-flex items-center justify-center rounded-lg">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-trophy"/></svg>
-                            </span>
-                        <p class="text-lg font-bold text-textPrimary">Racha más larga en diario</p>
-                    </div>
-                    <svg class="w-4 h-4 text-textSecondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-book-open"/></svg>
-                </div>
-                <p class="text-base text-textSecondary"
-                   th:text="${dashboardDataMap['Journal'].strLongestStreak}"></p>
-            </div>
-
-            <div class="glass-card p-6">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div class="flex items-center gap-3">
-                            <span class="glass-inset p-2 text-accent inline-flex items-center justify-center rounded-lg">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-trophy"/></svg>
-                            </span>
-                        <p class="text-lg font-bold text-textPrimary">Racha más larga de revisiones</p>
-                    </div>
-                    <svg class="w-4 h-4 text-textSecondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-refresh-cw"/></svg>
-                </div>
-                <p class="text-base text-textSecondary"
-                   th:text="${dashboardDataMap['Revision'].strLongestStreak}"></p>
-            </div>
-        </div>
-
-        <!-- Outer container with x-show -->
+        <!-- Positive Habit Card -->
         <div x-data="{ open: false }">
             <!-- Content controlled by x-show -->
             <div>
@@ -252,7 +241,7 @@
             </div>
         </div>
 
-        <!-- Outer container with x-show -->
+        <!-- Negative Habit Card -->
         <div x-data="{ open: false }">
             <!-- Content controlled by x-show -->
             <div>

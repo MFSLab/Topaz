@@ -26,7 +26,7 @@ public class StatsController {
     @GetMapping("/load")
 	public String loadStats(Model model) {
 		// Default date range
-		DateRange statsDateRange = new DateRange("2000-01-01", "2100-01-01");
+		DateRange statsDateRange = new DateRange("2020-01-01", "2030-01-01");
 
 		model.addAttribute("statsDateRange", DatesUtils.convertYYYYmmDDtoDDmmmYYYY(statsDateRange));
 		model.addAttribute("statsDateRangeLastWeek", StatsUtils.calculateDateRangeLastWeek());
