@@ -120,7 +120,7 @@
                 <img th:src="@{/images/topaz-logo.png}" alt="Topaz" class="about-icon">
                 <h2 class="about-name">Topaz</h2>
                 <p class="about-dev">por MFS Lab</p>
-                <span class="about-version">Versión 26.11</span>
+                <span class="about-version" th:text="${updateInfo['currentVersion']}"></span>
             </header>
 
             <!-- Description -->
@@ -142,10 +142,37 @@
             <section aria-labelledby="about-details-title">
                 <h3 id="about-details-title" class="about-h select-none">Detalles</h3>
                 <dl class="about-list">
+                    <!--
+                    <div class="about-row"><dt>Versión más reciente</dt><dd class="about-mono" th:text="${updateInfo['latestVersion']}"></dd></div>
+                    -->
                     <div class="about-row"><dt>Base de datos</dt><dd class="about-mono" th:text="${databasePath}"></dd></div>
-                    <div class="about-row"><dt>Motor web (Chromium)</dt><dd class="about-mono" th:text="${jcefBundlePath}"></dd></div>
+                    <div class="about-row"><dt>Librería web</dt><dd class="about-mono" th:text="${jcefBundlePath}"></dd></div>
                 </dl>
             </section>
+        </div>
+
+        <!-- Update banner -->
+        <div class="glass-card p-6 mt-6" th:if="${updateInfo.updateAvailable}">
+            <div class="flex items-center justify-center gap-3 flex-wrap text-center">
+                <p class="text-lg font-bold text-accent select-none mb-3">Actualización</p>
+            </div>
+
+            <div class="flex items-center justify-center gap-3 flex-wrap text-center mb-3">
+                <span class="text-textPrimary">
+                        Nueva versión disponible:
+                        <strong th:text="${updateInfo.latestVersion}"></strong>
+                        (Tienes la <span th:text="${updateInfo.currentVersion}"></span>)
+                </span>
+            </div>
+
+            <div class="flex items-center justify-center gap-3 flex-wrap text-center">
+                <a href="https://mfslab.github.io/TopazApp" target="_blank" class="">
+                    <button class="inline-flex items-center gap-2 py-2 px-4 border rounded-md transition-colors duration-300 select-none button-theme-toggle">
+                        <span class="text-textPrimary font-medium">Actualizar</span>
+                    </button>
+                </a>
+
+            </div>
         </div>
 
         <!-- Theme -->
@@ -158,21 +185,6 @@
                 -->
                 <span id="theme-toggle-text" class="text-textPrimary font-medium">Modo Oscuro</span>
             </button>
-        </div>
-
-        <!-- Update banner -->
-        <div class="glass-card p-6 mt-6" th:if="${updateInfo.updateAvailable}">
-            <div class="flex items-center justify-center gap-3 flex-wrap text-center">
-                <svg class="w-6 h-6 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-circle"/></svg>
-                <span class="text-textPrimary">
-                        Nueva versión disponible:
-                        <strong th:text="${updateInfo.latestVersion}"></strong>
-                        (Tienes la <span th:text="${updateInfo.currentVersion}"></span>).
-                    </span>
-                <a href="https://mfslab.github.io/TopazApp" target="_blank" class="btn-update">
-                    Actualizar ahora
-                </a>
-            </div>
         </div>
     </main>
 </div>

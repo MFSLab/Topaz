@@ -52,8 +52,8 @@
     <!-- Best streak -->
     <p class="dash-record">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-trophy"/></svg>
-        <span th:if="${dashboardData.longestStreak > 1}" th:text="'Tu mejor racha: ' + ${dashboardData.longestStreak} + ' días'">Tu mejor racha: 12 días</span>
-        <span th:unless="${dashboardData.longestStreak > 1}">Tu mejor racha aparecerá aquí.</span>
+        <span th:if="${dashboardData.longestStreak > 1}" th:text="'Tu mejor racha: ' + ${dashboardData.longestStreak} + ' días'">Tu mejor racha: X días</span>
+        <span th:unless="${dashboardData.longestStreak > 1}">Tu mejor racha aparecerá aquí</span>
     </p>
 </div>
 

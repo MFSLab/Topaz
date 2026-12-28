@@ -19,6 +19,7 @@ public class AboutController {
 
 	@GetMapping("/about")
 	public String loadPageAbout(Model model) {
+		System.out.print("Opening about/settings");
 		model.addAttribute("databasePath", aboutService.getDatabasePath());
 		model.addAttribute("jcefBundlePath", aboutService.getJcefBundlePath());
 		model.addAttribute("updateInfo", updateService.checkUpdate());
