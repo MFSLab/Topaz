@@ -8,15 +8,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/selekode/Topaz.git"
+    "url": "git+https://github.com/MFSLab/Topaz.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/selekode/Topaz/issues"
+    "url": "https://github.com/MFSLab/Topaz/issues"
   },
-  "homepage": "https://github.com/selekode/Topaz#readme",
+  "homepage": "https://github.com/MFSLab/Topaz#readme",
   "devDependencies": {
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.5",
